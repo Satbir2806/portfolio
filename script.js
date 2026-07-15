@@ -71,7 +71,7 @@ sections.forEach(section => {
 });
 
 /* ==========================================================================
-   CONTACT FORM HANDLER
+   CONTACT FORM HANDLER (Connected to FormSubmit.co)
    ========================================================================== */
 const contactForm = document.getElementById('contact-form');
 
@@ -84,14 +84,29 @@ if (contactForm) {
     const subject = document.getElementById('subject').value;
     const message = document.getElementById('message').value;
     
-    // Simulate submission
     const submitBtn = document.getElementById('btn-submit-contact');
     const originalContent = submitBtn.innerHTML;
     
     submitBtn.disabled = true;
     submitBtn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Sending...';
     
-    setTimeout(() => {
+    // Send real email using FormSubmit AJAX
+    fetch("https://formsubmit.co/ajax/satbir2806@hotmail.com", {
+      method: "POST",
+      headers: { 
+        'Content-Type': 'application/json',
+        'Accept': 'application/json'
+      },
+      body: JSON.stringify({
+        name: name,
+        email: email,
+        subject: subject,
+        _subject: `New Portfolio Message: ${subject || 'No Subject'}`,
+        message: message
+      })
+    })
+    .then(response => response.json())
+    .then(data => {
       // Clear form
       contactForm.reset();
       
@@ -105,8 +120,18 @@ if (contactForm) {
         submitBtn.innerHTML = originalContent;
         submitBtn.style.background = '';
       }, 3000);
+    })
+    .catch(error => {
+      console.error('Error:', error);
+      submitBtn.innerHTML = '<i class="fa-solid fa-xmark"></i> Error Sending';
+      submitBtn.style.background = '#e03e3e';
       
-    }, 1500);
+      setTimeout(() => {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = originalContent;
+        submitBtn.style.background = '';
+      }, 3000);
+    });
   });
 }
 
